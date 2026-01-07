@@ -62,11 +62,11 @@ All signals are derived from token balance deltas and transaction metadata.
 
 ## High-Level Architecture
 
-Solana RPC
-→ Transaction Fetch
-→ Event Normalization
-→ Deterministic Scoring Engine
-→ BSI Report
+Solana RPC  
+→ Transaction Fetch  
+→ Event Normalization  
+→ Deterministic Scoring Engine  
+→ BSI Report  
 
 ---
 
@@ -207,16 +207,96 @@ Frontend viewer for BSI reports
 
 ---
 
+## Extended Methodology
+
+### Event Normalization Pipeline
+
+All raw Solana transactions are converted into a canonical internal event format:
+
+- timestamp (unix seconds)
+- wallet address
+- token mint
+- pre-balance
+- post-balance
+- delta amount
+- inferred action type
+
+This normalization step ensures that downstream scoring logic is isolated from RPC response shape changes.
+
+### Handling Partial Position Reductions
+
+BSI distinguishes between partial position reductions and full exits.
+
+A position is only considered closed when the token balance reaches zero.  
+Partial reductions contribute to churn metrics but do not reset hold duration timers.
+
+### Multiple Entry Aggregation
+
+When a wallet accumulates a token over multiple transactions before fully exiting, BSI treats the position as continuous and weights hold duration by balance exposure.
+
+This avoids artificially inflating churn for gradual accumulation strategies.
+
+---
+
+## Threat Model and Known Failure Modes
+
+BSI explicitly documents known limitations:
+
+- Wallets that rotate funds across multiple addresses are not linked.
+- Smart contract wallets may produce noisy balance deltas.
+- Token migrations and rebases can distort apparent exits.
+- Airdropped tokens may create zero-cost positions.
+
+These cases are not hidden and are treated as known analytical boundaries.
+
+---
+
+## Deterministic Guarantees
+
+The scoring engine guarantees:
+
+- No network calls during scoring
+- No dependency on global state
+- No floating-point nondeterminism
+- No time-based randomness
+
+Given identical normalized inputs, the output score is provably identical.
+
+---
+
+## Intended Use Cases
+
+- Wallet behavior dashboards
+- Community leaderboards based on holding discipline
+- Anti-sybil reputation weighting
+- Airdrop eligibility filtering
+- Protocol-level access gating
+- Research into holding behavior patterns
+
+---
+
+## Non-Goals
+
+BSI explicitly does not aim to:
+
+- Identify profitable traders
+- Predict price movements
+- Rank wallets socially
+- Attribute wallets to real-world identities
+
+---
+
 ## Extensibility
 
 Future versions may add:
-- Price-aware metrics
-- Longer historical windows
-- Reputation persistence
+- Price-aware drawdown metrics
+- Time-weighted reputation persistence
+- Configurable scoring weights
 - Protocol integrations
-- Anti-sybil weighting
+- Cross-token behavior correlation
+- Pluggable data backends
 
-These are intentionally excluded from v1.
+These features are intentionally excluded from v1 to preserve auditability.
 
 ---
 
