@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="bsipt.png" alt="Bags Skill Index" width="220" />
+  <img src="/bsitp.png" alt="Bags Skill Index" width="220" />
 </p>
 
 <h1 align="center">Bags Skill Index (BSI)</h1>
